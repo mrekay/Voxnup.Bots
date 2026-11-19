@@ -1,0 +1,44 @@
+{
+  "id": "kapici",
+  "name": "Kapıcı",
+  "version": "1.0.0",
+  "category": "social",
+  "description": "Kanala katılan yeni üyeyi seçtiğin odada karşılar, istersen kuralları özelden gönderir.",
+  "type": "open-source",
+  "license": "MIT",
+  "author": "Voxnup",
+  "entry": "kapici.js",
+  "minBotManager": "2.1.0",
+  "commandPrefix": "/kapici:",
+  "permissions": [
+    "send_messages",
+    "mention_users"
+  ],
+  "commands": [
+    {
+      "usage": "/kapici:kur [mesaj]",
+      "description": "Karşılamayı bu odada açar (Kanalı Yönet)"
+    },
+    {
+      "usage": "/kapici:mesaj <metin>",
+      "description": "Karşılama mesajı; {etiket} ve {ad} yer tutucuları"
+    },
+    {
+      "usage": "/kapici:dm <metin | kapat>",
+      "description": "Yeni üyeye özelden gidecek mesaj"
+    },
+    {
+      "usage": "/kapici:kapat · /kapici:ac",
+      "description": "Karşılamayı durdurur / açar"
+    },
+    {
+      "usage": "/kapici:onizle",
+      "description": "Mesajı sana göre gösterir"
+    },
+    {
+      "usage": "/kapici:durum",
+      "description": "Ayarlar"
+    }
+  ],
+  "dataSources": []
+}

@@ -1,0 +1,7 @@
+{
+  "bot_token": "BOT_TOKENINIZ",
+  "api_key": "API_ANAHTARINIZ",
+  "owners": [
+    "<sizin kullanıcı anahtarınız>"
+  ]
+}

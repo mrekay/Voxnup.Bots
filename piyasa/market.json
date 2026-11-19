@@ -1,0 +1,45 @@
+{
+  "id": "piyasa",
+  "name": "Piyasa",
+  "version": "1.0.0",
+  "category": "utility",
+  "description": "Döviz, altın ve kripto fiyatları; hafta içi her sabah istediğin saatte piyasa özeti.",
+  "type": "open-source",
+  "license": "MIT",
+  "author": "Voxnup",
+  "entry": "piyasa.js",
+  "minBotManager": "2.1.0",
+  "commandPrefix": "!",
+  "permissions": [
+    "send_messages"
+  ],
+  "commands": [
+    {
+      "usage": "!dolar · !euro · !sterlin",
+      "description": "Döviz (alış/satış/değişim)"
+    },
+    {
+      "usage": "!altin · !ceyrek · !yarim · !tam · !gumus · !ons · !brent",
+      "description": "Altın ve emtia"
+    },
+    {
+      "usage": "!btc · !eth · !sol · !usdt",
+      "description": "Kripto"
+    },
+    {
+      "usage": "!kur <kod>",
+      "description": "Herhangi bir döviz, ör. !kur CHF"
+    },
+    {
+      "usage": "!piyasa",
+      "description": "Kısa özet"
+    },
+    {
+      "usage": "!ozet <SS:DD | kapat>",
+      "description": "Hafta içi her gün bu odaya özet (Kanalı Yönet)"
+    }
+  ],
+  "dataSources": [
+    "[finans.truncgil.com](https://finans.truncgil.com) (döviz/altın) ve [CoinGecko](https://www.coingecko.com) (kripto). Fiyatlar bilgi amaçlıdır."
+  ]
+}

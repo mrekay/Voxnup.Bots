@@ -1,0 +1,40 @@
+{
+  "id": "eglence",
+  "name": "Eğlence",
+  "version": "1.0.0",
+  "category": "fun",
+  "description": "Zar, yazı-tura, seçim, sihirli 8 top, anket, bilgi yarışması ve mesajla seviye atlama.",
+  "type": "open-source",
+  "license": "MIT",
+  "author": "Voxnup",
+  "entry": "eglence.js",
+  "minBotManager": "2.1.0",
+  "commandPrefix": "!",
+  "permissions": [
+    "send_messages",
+    "mention_users"
+  ],
+  "commands": [
+    {
+      "usage": "!zar [yüz] · !yazitura · !sec a | b | c · !8top <soru>",
+      "description": "Şans oyunları"
+    },
+    {
+      "usage": "!anket \"Soru?\" \"A\" \"B\" ...",
+      "description": "Anket (oda başına bir tane, en çok 10 seçenek)"
+    },
+    {
+      "usage": "!oy <no> · !anketdurum · !anketbitir",
+      "description": "Oy ver / ara sonuç / bitir (açan kişi ya da moderatör)"
+    },
+    {
+      "usage": "!bilgi · !puan · !liderler",
+      "description": "Bilgi yarışması: 30 sn içinde ilk doğru cevap puan alır"
+    },
+    {
+      "usage": "!seviye [@kişi] · !siralama",
+      "description": "Mesaj seviyesi: dakikada en çok bir kez 15-25 XP"
+    }
+  ],
+  "dataSources": []
+}

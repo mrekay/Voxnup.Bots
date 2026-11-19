@@ -1,0 +1,58 @@
+{
+  "id": "bekci",
+  "name": "Bekçi",
+  "version": "1.0.0",
+  "category": "moderation",
+  "description": "Küfür, izinsiz link, flood ve BÜYÜK HARF filtresi; uyarı sayacı; sınıra gelen üyeye otomatik zaman aşımı.",
+  "type": "open-source",
+  "license": "MIT",
+  "author": "Voxnup",
+  "entry": "bekci.js",
+  "minBotManager": "2.1.0",
+  "commandPrefix": "/bekci:",
+  "permissions": [
+    "send_messages",
+    "mention_users",
+    "manage_messages",
+    "timeout_members"
+  ],
+  "commands": [
+    {
+      "usage": "/bekci:ac · /bekci:kapat",
+      "description": "Bu kanalda açar / durdurur"
+    },
+    {
+      "usage": "/bekci:durum",
+      "description": "Ayarlar"
+    },
+    {
+      "usage": "/bekci:filtre <kufur|link|flood|buyukharf> <ac|kapat>",
+      "description": "Filtreleri yönetir (link ve büyük harf varsayılan kapalı)"
+    },
+    {
+      "usage": "/bekci:kelime <ekle|sil|liste> [kelime]",
+      "description": "Ek yasaklı kelimeler"
+    },
+    {
+      "usage": "/bekci:site <ekle|sil|liste> [alan adı]",
+      "description": "Link filtresinde izinli siteler"
+    },
+    {
+      "usage": "/bekci:ceza <uyarı> <dakika>",
+      "description": "Kaç uyarıda kaç dakika zaman aşımı (0 = yok)"
+    },
+    {
+      "usage": "/bekci:log",
+      "description": "Kayıtları bu odaya yazar"
+    },
+    {
+      "usage": "/bekci:uyarilar @kişi · /bekci:affet @kişi",
+      "description": "Uyarı sayısı / sıfırlama"
+    },
+    {
+      "usage": "/bekci:sustur @kişi <dk> [sebep] · /bekci:coz @kişi",
+      "description": "Elle zaman aşımı / kaldırma"
+    }
+  ],
+  "dataSources": []
+}

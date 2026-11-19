@@ -1,0 +1,5 @@
+# Gerçek kimlik bilgileri asla commit edilmez
+*/*.json
+!*/market.json
+states/
+logs/
