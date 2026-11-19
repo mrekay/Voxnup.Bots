@@ -21,7 +21,7 @@ async function yetkiliMi(bot, ctx, izin) {
     if (typeof bot.getMemberPerms !== "function") return false;
     try {
         const p = await bot.getMemberPerms(ctx.roomKey, ctx.user.userKey);
-        return !!p && (p.isOwner || p.perms.indexOf("administrator") >= 0 || p.perms.indexOf(izin) >= 0);
+        return !!p && (p.isOwner || p.isAdmin || p.perms.indexOf("administrator") >= 0 || p.perms.indexOf(izin) >= 0);
     } catch (_) { return false; }
 }
 function kanalGerekli(ctx) {

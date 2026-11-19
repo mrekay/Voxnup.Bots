@@ -7,7 +7,7 @@
  *   !anket "Soru?" "Seçenek 1" "Seçenek 2" ...   !oy <no>   !anketbitir
  *   !bilgi   (30 sn içinde ilk doğru cevap puan alır)   !puan   !liderler
  *   !seviye [@kişi]   !siralama
- * Bot Manager 2.0+ ile çalışır.
+ * Bot Manager 2.1+ ile çalışır.
  */
 
 function etiket(bot, u) {

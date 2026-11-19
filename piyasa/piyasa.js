@@ -6,7 +6,7 @@
  *
  * Komutlar: !dolar !euro !sterlin !altin !ceyrek !gumus !btc !eth !kur <kod> !piyasa
  * Sabah özeti: /piyasa:ozet 09:00   (kapatmak için /piyasa:ozet kapat)
- * Bot Manager 2.0+ ile çalışır.
+ * Bot Manager 2.1+ ile çalışır.
  */
 
 async function yetkiliMi(bot, ctx, izin) {
@@ -15,7 +15,7 @@ async function yetkiliMi(bot, ctx, izin) {
     if (typeof bot.getMemberPerms !== "function") return false;
     try {
         const p = await bot.getMemberPerms(ctx.roomKey, ctx.user.userKey);
-        return !!p && (p.isOwner || p.perms.indexOf("administrator") >= 0 || p.perms.indexOf(izin) >= 0);
+        return !!p && (p.isOwner || p.isAdmin || p.perms.indexOf("administrator") >= 0 || p.perms.indexOf(izin) >= 0);
     } catch (_) { return false; }
 }
 
@@ -62,7 +62,7 @@ class Piyasa extends VoxBot {
             this.command(ad, { description: k.ad, aliases: takma, cooldown: 5 }, async (ctx) => {
                 const v = await this.doviz();
                 const x = v && v[k.kod];
-                if (!x) return ctx.reply("Veri şu an alınamıyor, biraz sonra dene.");
+                if (!this.gecerli(x)) return ctx.reply("Veri şu an alınamıyor, biraz sonra dene.");
                 ctx.reply(this.dovizSatiri(k, x));
             });
         }
@@ -78,8 +78,10 @@ class Piyasa extends VoxBot {
         this.command("kur", { description: "Herhangi bir döviz (ör. JPY, CHF, AZN)", usage: "<kod>", minArgs: 1, cooldown: 5 }, async (ctx) => {
             const kod = ctx.args[0].toUpperCase();
             const v = await this.doviz();
-            const x = v && v[kod];
+            if (!v) return ctx.reply("Veri şu an alınamıyor, biraz sonra dene.");
+            const x = v[kod];
             if (!x || x.Type !== "Currency") return ctx.reply("\"" + kod + "\" bulunamadı. Örnek: !kur CHF");
+            if (!this.gecerli(x)) return ctx.reply("Veri şu an alınamıyor, biraz sonra dene.");
             ctx.reply(this.dovizSatiri({ ad: kod, emoji: "💱" }, x));
         });
 
@@ -102,10 +104,14 @@ class Piyasa extends VoxBot {
         });
     }
 
+    // Kaynak bazı kalemlerde alış/satışı boş ya da 0 gönderiyor; öyle satır gösterilmez.
+    gecerli(x) { return !!x && Number(x.Selling) > 0; }
+
     dovizSatiri(k, x) {
+        const alis = Number(x.Buying) > 0 ? x.Buying : x.Selling;
         const b = x.Selling >= 1000 ? 0 : x.Selling >= 10 ? 2 : 4;
         const birim = k.kod === "ONS" || k.kod === "BRENT" ? " $" : " ₺";
-        return k.emoji + " " + k.ad + ": alış " + fmt(x.Buying, b) + birim + " · satış " + fmt(x.Selling, b) + birim + degisim(x.Change);
+        return k.emoji + " " + k.ad + ": alış " + fmt(alis, b) + birim + " · satış " + fmt(x.Selling, b) + birim + degisim(x.Change);
     }
     kriptoSatiri(ad, x) {
         return "🪙 " + ad.toUpperCase() + ": $" + fmt(x.usd, x.usd >= 100 ? 0 : 4) + " · " + fmt(x.try, x.try >= 100 ? 0 : 2) + " ₺" + degisim(x.usd_24h_change);
@@ -127,7 +133,7 @@ class Piyasa extends VoxBot {
         const satirlar = [];
         for (const ad of ["dolar", "euro", "altin", "ceyrek", "gumus", "brent"]) {
             const x = v && v[KALEMLER[ad].kod];
-            if (x) satirlar.push(this.dovizSatiri(KALEMLER[ad], x));
+            if (this.gecerli(x)) satirlar.push(this.dovizSatiri(KALEMLER[ad], x));
         }
         if (k && k.bitcoin) satirlar.push(this.kriptoSatiri("btc", k.bitcoin));
         if (!satirlar.length) return "Piyasa verisi şu an alınamıyor.";

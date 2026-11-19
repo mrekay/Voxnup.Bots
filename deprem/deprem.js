@@ -7,7 +7,7 @@
  * Kanalda:  /deprem:abone 4      → bu odaya 4.0 ve üstü depremler gelir
  *           /deprem:son          → son 5 deprem
  *           /deprem:yardim
- * Bot Manager 2.0+ ile çalışır (abonelik yönetimi için 2.1+ önerilir).
+ * Bot Manager 2.1+ ile çalışır.
  */
 
 async function yetkiliMi(bot, ctx, izin) {
@@ -16,7 +16,7 @@ async function yetkiliMi(bot, ctx, izin) {
     if (typeof bot.getMemberPerms !== "function") return false;
     try {
         const p = await bot.getMemberPerms(ctx.roomKey, ctx.user.userKey);
-        return !!p && (p.isOwner || p.perms.indexOf("administrator") >= 0 || p.perms.indexOf(izin) >= 0);
+        return !!p && (p.isOwner || p.isAdmin || p.perms.indexOf("administrator") >= 0 || p.perms.indexOf(izin) >= 0);
     } catch (_) { return false; }
 }
 

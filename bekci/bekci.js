@@ -20,7 +20,7 @@ async function izinleri(bot, roomKey, userKey) {
     try { return await bot.getMemberPerms(roomKey, userKey); } catch (_) { return null; }
 }
 function izinVar(p, izin) {
-    return !!p && (p.isOwner || p.perms.indexOf("administrator") >= 0 || p.perms.indexOf(izin) >= 0);
+    return !!p && (p.isOwner || p.isAdmin || p.perms.indexOf("administrator") >= 0 || p.perms.indexOf(izin) >= 0);
 }
 async function yetkiliMi(bot, ctx, izin) {
     if (bot.isOwner(ctx.user)) return true;

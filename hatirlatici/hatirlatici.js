@@ -8,7 +8,7 @@
  *   !hatirlatmalarim   !sil <no>
  *   !etkinlik cuma 21:00 CS2 turnuvası   (yetkililer)   !etkinlikler   !etkinliksil <no>
  *
- * Saatler Türkiye saatidir (UTC+3). Bot Manager 2.0+; etkinlikte @everyone için botun
+ * Saatler Türkiye saatidir (UTC+3). Bot Manager 2.1+; etkinlikte @everyone için botun
  * rolünde "@everyone Etiketle" izni olmalı.
  */
 
@@ -22,7 +22,7 @@ async function yetkiliMi(bot, ctx, izin) {
     if (typeof bot.getMemberPerms !== "function") return false;
     try {
         const p = await bot.getMemberPerms(ctx.roomKey, ctx.user.userKey);
-        return !!p && (p.isOwner || p.perms.indexOf("administrator") >= 0 || p.perms.indexOf(izin) >= 0);
+        return !!p && (p.isOwner || p.isAdmin || p.perms.indexOf("administrator") >= 0 || p.perms.indexOf(izin) >= 0);
     } catch (_) { return false; }
 }
 
