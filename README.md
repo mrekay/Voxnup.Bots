@@ -11,7 +11,11 @@
 | [Hatırlatıcı](hatirlatici/) | Araçlar | Hatırlatmalar ve kanal etkinlikleri |
 | [Eğlence](eglence/) | Eğlence | Zar, anket, bilgi yarışması, seviye sistemi |
 
-## Hızlı başlangıç
+## En kolay yol: VoxBotMarket
+
+Botların hepsi [VoxBotMarket](https://voxnup.com/bots)'te. Bir botun sayfasında **Kendi botun yap** düğmesine bas. Geliştirici sitesinde o şablondan bot hesabın açılır. Ardından iki dosya iner: bot dosyası ve bağlantı bilgilerin yazılı ayar dosyası. İkisini Bot Manager'ın `bots/` klasörüne koyman yeter.
+
+## Elle kurulum
 
 1. [Bot Manager](https://developer.voxnup.com/docs#indir)'ı indir (2.1 ya da üstü).
 2. [developer.voxnup.com](https://developer.voxnup.com/bots)'da bir bot oluştur; bot token ve API anahtarını al.
