@@ -1,0 +1,41 @@
+{
+  "id": "radyo",
+  "name": "Radyo",
+  "version": "1.0.0",
+  "category": "fun",
+  "description": "Sesli odaya katılır, internet radyosu ya da ses adresi çalar; kayıtlı istasyon listesi.",
+  "type": "open-source",
+  "license": "MIT",
+  "author": "Voxnup",
+  "entry": "radyo.js",
+  "minBotManager": "2.2.0",
+  "commandPrefix": "!",
+  "permissions": [
+    "send_messages",
+    "connect",
+    "speak"
+  ],
+  "commands": [
+    {
+      "usage": "!katil",
+      "description": "Bulunduğun sesli odaya gelir"
+    },
+    {
+      "usage": "!cal <adres | istasyon>",
+      "description": "İnternet radyosu ya da ses adresi çalar (MP3, Ogg; diğerleri ffmpeg ile)"
+    },
+    {
+      "usage": "!dur · !ayril",
+      "description": "Durdurur / odadan çıkar"
+    },
+    {
+      "usage": "!ses <0-200> · !calan",
+      "description": "Ses düzeyi / şu an çalan"
+    },
+    {
+      "usage": "!istasyonlar · !istasyon ekle <ad> <adres> · !istasyon sil <ad>",
+      "description": "Kayıtlı istasyonlar (ekleme/silme: Üyeleri Taşı yetkisi)"
+    }
+  ],
+  "dataSources": []
+}
