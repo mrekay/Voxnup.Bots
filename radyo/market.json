@@ -8,7 +8,7 @@
   "license": "MIT",
   "author": "Voxnup",
   "entry": "radyo.js",
-  "minBotManager": "2.2.0",
+  "minBotManager": "3.0.0",
   "commandPrefix": "!",
   "permissions": [
     "send_messages",
