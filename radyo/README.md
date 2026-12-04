@@ -1,6 +1,6 @@
 # Radyo
 
-`Eğlence` `MIT` `Bot Manager 2.2+`
+`Eğlence` `MIT` `Bot Manager 3.0+`
 
 Sesli odaya katılır, internet radyosu ya da ses adresi çalar; kayıtlı istasyon listesi.
 
@@ -10,7 +10,7 @@ Sesli odaya katılır, internet radyosu ya da ses adresi çalar; kayıtlı istas
 2. `radyo.js` dosyasını Bot Manager'ın `bots/` klasörüne kopyala. İstersen dosyadaki `this.name` ve mesajları değiştir; bot artık senin.
 3. `radyo.json.example` dosyasını `bots/radyo.json` olarak kopyala, token ve API anahtarını yaz. **Bu dosyayı kimseyle paylaşma.**
 4. Konsolda `bot start radyo` (sunucuda: `Voxnup.BotManager --headless --bot radyo`).
-5. Botu kanalına davet bağlantısıyla ekle ve rolüne aşağıdaki izinleri ver.
+5. Botu kanalına ekle (kanal ayarları > Botlar) ve rolüne aşağıdaki izinleri ver.
 
 ## Kurulum (kanalda)
 
