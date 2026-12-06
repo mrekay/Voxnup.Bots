@@ -33,7 +33,7 @@ class Kapici extends Modul {
                     { name: "metin", type: "string", description: "{etiket} ve {ad} kullanılabilir", required: true, max_length: 1000 },
                 ] },
                 { name: "dm", type: "subcommand", description: "Yeni üyeye özelden gidecek mesaj", options: [
-                    { name: "metin", type: "string", description: "Boş bırakırsan özel mesaj kapanır", max_length: 2000 },
+                    { name: "metin", type: "string", description: "Boş bırakırsan özel mesaj kapanır", max_length: 1000 },
                 ] },
                 { name: "ac", type: "subcommand", description: "Karşılamayı açar" },
                 { name: "kapat", type: "subcommand", description: "Karşılamayı durdurur" },
