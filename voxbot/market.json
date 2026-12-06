@@ -1,0 +1,100 @@
+{
+  "id": "voxbot",
+  "name": "VoxBot",
+  "version": "1.0.0",
+  "category": "utility",
+  "description": "Voxnup'ın resmi, hepsi bir arada botu: karşılama, moderasyon, deprem bildirimi, hatırlatıcı ve etkinlikler, eğlence (zar, anket, bilgi yarışması, seviye), piyasa fiyatları. Her kanal modülleri kendisi açıp kapatır.",
+  "type": "hosted",
+  "official": true,
+  "license": "MIT",
+  "author": "Voxnup",
+  "entry": "index.js",
+  "layout": "folder",
+  "minBotManager": "3.0.0",
+  "commandPrefix": "!",
+  "permissions": [
+    "send_messages",
+    "mention_users",
+    "mention_everyone",
+    "manage_messages",
+    "timeout_members"
+  ],
+  "modules": [
+    {
+      "id": "kapici",
+      "name": "Karşılama",
+      "default": false
+    },
+    {
+      "id": "bekci",
+      "name": "Moderasyon",
+      "default": false
+    },
+    {
+      "id": "deprem",
+      "name": "Deprem",
+      "default": false
+    },
+    {
+      "id": "hatirlatici",
+      "name": "Hatırlatıcı",
+      "default": true
+    },
+    {
+      "id": "eglence",
+      "name": "Eğlence",
+      "default": true
+    },
+    {
+      "id": "piyasa",
+      "name": "Piyasa",
+      "default": false
+    }
+  ],
+  "commands": [
+    {
+      "usage": "/voxbot panel · /voxbot modul ad:<modül> acik:<evet/hayır>",
+      "description": "Bu kanaldaki modülleri aç/kapat (Kanalı Yönet). Eklenince Hatırlatıcı ve Eğlence açık"
+    },
+    {
+      "usage": "/kapici kur [mesaj] · /kapici panel · /kapici mesaj · /kapici dm",
+      "description": "Karşılama: yeni üyeyi seçilen odada karşılar, isterse özelden kuralları gönderir"
+    },
+    {
+      "usage": "/bekci panel · /bekci filtre · /bekci kelime · /bekci site · /bekci ceza · /bekci log",
+      "description": "Moderasyon: küfür, link, flood, büyük harf filtresi; uyarı sınırında zaman aşımı"
+    },
+    {
+      "usage": "/sustur · /coz · /uyarilar · /affet · mesaja sağ tık → Uyar ve sil",
+      "description": "Moderasyon: elle zaman aşımı ve uyarı yönetimi"
+    },
+    {
+      "usage": "/deprem son [adet] · /deprem buyuk · /deprem abone [esik] [il] · /deprem il · /deprem iptal",
+      "description": "Deprem: Kandilli/AFAD son depremler ve oda bildirimi"
+    },
+    {
+      "usage": "/hatirlat zaman:<zaman> ne:<ne?> · /hatirlatmalarim · /hatirlatmasil",
+      "description": "Hatırlatıcı: kişisel hatırlatmalar (20dk, 21:30, yarın 10:00, cuma 21:00)"
+    },
+    {
+      "usage": "/etkinlik · /etkinlikler · /etkinliksil",
+      "description": "Hatırlatıcı: kanal etkinliği, Katılıyorum düğmesi, 15 dk önce ve başlarken duyuru"
+    },
+    {
+      "usage": "/zar · /yazitura · /sec · /8top · /anket · /anketdurum · /anketbitir",
+      "description": "Eğlence: şans oyunları ve Voxnup anketleri"
+    },
+    {
+      "usage": "/bilgi · /puan · /liderler · /seviye · /siralama",
+      "description": "Eğlence: bilgi yarışması ve mesaj seviyesi"
+    },
+    {
+      "usage": "/fiyat kalem:<seç> · /kur kod:<CHF> · /piyasa · /piyasaozet saat:<SS:DD>",
+      "description": "Piyasa: döviz, altın, kripto; hafta içi günlük özet (!dolar, !altin, !btc da çalışır)"
+    }
+  ],
+  "dataSources": [
+    "[api.orhanaydogdu.com.tr](https://api.orhanaydogdu.com.tr) (Kandilli ve AFAD'ın açık JSON aynası) — Deprem modülü",
+    "[finans.truncgil.com](https://finans.truncgil.com) (döviz/altın) ve [CoinGecko](https://www.coingecko.com) (kripto) — Piyasa modülü. Fiyatlar bilgi amaçlıdır."
+  ]
+}

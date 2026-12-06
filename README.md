@@ -11,6 +11,7 @@
 | [Hatırlatıcı](hatirlatici/) | Araçlar | Hatırlatmalar ve kanal etkinlikleri; Katılıyorum düğmesi |
 | [Eğlence](eglence/) | Eğlence | Zar, Voxnup anketleri, düğmeli bilgi yarışması, seviye sistemi |
 | [Radyo](radyo/) | Eğlence | Sesli odada internet radyosu ve ses adresi çalar |
+| [VoxBot](voxbot/) | Resmi | Voxnup'ın barındırdığı hepsi bir arada bot: Kapıcı, Bekçi, Deprem, Hatırlatıcı, Eğlence ve Piyasa tek botta; modüller kanal başına açılıp kapanır (klasör botu) |
 
 ## En kolay yol: VoxBotMarket
 
@@ -40,7 +41,7 @@ voxbot.d.ts           SDK tip tanımları (VS Code otomatik tamamlama)
 
 ## Katkı
 
-Hata bildirimi ve yeni bot önerileri için issue aç ya da pull request gönder. Bot dosyaları tek dosya kalmalı (Bot Manager korumalı alanında `require` yoktur).
+Hata bildirimi ve yeni bot önerileri için issue aç ya da pull request gönder. Botlar tek dosya kalmalı; VoxBot klasör botudur (Bot Manager 3.0 klasör botlarında `require` var) ve modülleri bu botların kodundan gelir. Bir botta yapılan değişikliği `voxbot/moduller/` altındaki karşılığına da taşı.
 
 ## Lisans
 
