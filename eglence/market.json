@@ -1,14 +1,14 @@
 {
   "id": "eglence",
   "name": "Eğlence",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "category": "fun",
-  "description": "Zar, yazı-tura, seçim, sihirli 8 top, anket, bilgi yarışması ve mesajla seviye atlama.",
+  "description": "Zar, yazı-tura, seçim, sihirli 8 top, Voxnup anketleri, düğmeli bilgi yarışması ve mesajla seviye atlama.",
   "type": "open-source",
   "license": "MIT",
   "author": "Voxnup",
   "entry": "eglence.js",
-  "minBotManager": "2.1.0",
+  "minBotManager": "3.0.0",
   "commandPrefix": "!",
   "permissions": [
     "send_messages",
@@ -16,23 +16,23 @@
   ],
   "commands": [
     {
-      "usage": "!zar [yüz] · !yazitura · !sec a | b | c · !8top <soru>",
-      "description": "Şans oyunları"
+      "usage": "/zar [yuz] · /yazitura · /sec secenekler:<a | b | c> · /8top soru:<soru>",
+      "description": "Şans oyunları (!zar, !yazitura, !sec, !8top da çalışır)"
     },
     {
-      "usage": "!anket \"Soru?\" \"A\" \"B\" ...",
-      "description": "Anket (oda başına bir tane, en çok 10 seçenek)"
+      "usage": "/anket soru:<soru> secenekler:<A | B | C> [coklu] [sure] · !anket \"Soru?\" \"A\" \"B\" ...",
+      "description": "Voxnup anketi: 2-10 şık, oy şıkka dokunarak verilir; çoklu seçim ve 1 saat - 7 gün süre"
     },
     {
-      "usage": "!oy <no> · !anketdurum · !anketbitir",
-      "description": "Oy ver / ara sonuç / bitir (açan kişi ya da moderatör)"
+      "usage": "/anketdurum · /anketbitir",
+      "description": "Son anketin ara sonucu / bitirip sonuçları yazar (açan kişi ya da moderatör)"
     },
     {
-      "usage": "!bilgi · !puan · !liderler",
-      "description": "Bilgi yarışması: 30 sn içinde ilk doğru cevap puan alır"
+      "usage": "/bilgi · /puan · /liderler",
+      "description": "Bilgi yarışması: dört şıklı düğmeler, 30 sn içinde ilk doğru cevap puan alır"
     },
     {
-      "usage": "!seviye [@kişi] · !siralama",
+      "usage": "/seviye [kişi] · /siralama",
       "description": "Mesaj seviyesi: dakikada en çok bir kez 15-25 XP"
     }
   ],
