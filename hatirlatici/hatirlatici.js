@@ -3,28 +3,30 @@
  * Hatırlatıcı — Voxnup açık kaynak bot (MIT)
  * Kişisel hatırlatmalar ve kanal etkinlikleri (15 dk önce ve tam vaktinde duyurur).
  *
+ * / menüsünden:  /hatirlat zaman:20dk ne:çayı demle    /hatirlatmalarim    /sil
+ *                /etkinlik (form açılır; yetkililer)   /etkinlikler        /etkinliksil
+ * Etkinlik mesajındaki "Katılıyorum" düğmesiyle katılanlar sayılır, başlarken etiketlenir.
+ * Yazarak da olur:
  *   !hatirlat 20dk çayı demle          !hatirlat 1sa30dk toplantı
  *   !hatirlat 21:30 maç başlıyor       !hatirlat yarın 10:00 fatura
  *   !hatirlatmalarim   !sil <no>
  *   !etkinlik cuma 21:00 CS2 turnuvası   (yetkililer)   !etkinlikler   !etkinliksil <no>
  *
- * Saatler Türkiye saatidir (UTC+3). Bot Manager 2.1+; etkinlikte @everyone için botun
+ * Saatler Türkiye saatidir (UTC+3). Bot Manager 3.0+; etkinlikte @everyone için botun
  * rolünde "@everyone Etiketle" izni olmalı.
  */
 
-function etiket(bot, u) {
-    if (typeof bot.mention === "function") return bot.mention(u);
-    return u && u.username ? "@" + u.username : ((u && u.displayName) || "");
-}
+// DM ve grup odalarında herkes kendi odasını yönetir; kanal odasında yetki gerekir.
 async function yetkiliMi(bot, ctx, izin) {
     if (bot.isOwner(ctx.user)) return true;
     if (!ctx.channelKey) return true;
-    if (typeof bot.getMemberPerms !== "function") return false;
-    try {
-        const p = await bot.getMemberPerms(ctx.roomKey, ctx.user.userKey);
-        return !!p && (p.isOwner || p.isAdmin || p.perms.indexOf("administrator") >= 0 || p.perms.indexOf(izin) >= 0);
-    } catch (_) { return false; }
+    return bot.hasPerm(ctx, izin);
 }
+
+const kisalt = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
+const YETKI = "mention_everyone";
+const EN_COK_KATILAN = 200;
+const ZAMAN_ORNEKLERI = ["10dk", "20dk", "30dk", "1sa", "1sa30dk", "2sa", "1g", "bugün 21:00", "yarın 10:00", "cuma 21:00", "cumartesi 20:00"];
 
 const SAAT_DILIMI = 3;            // UTC+3
 const KISI_BASI_SINIR = 10;
@@ -93,65 +95,192 @@ class Hatirlatici extends VoxBot {
     constructor() {
         super();
         this.name = "hatirlatici";
-        this.version = "1.0.0";
+        this.version = "1.1.0";
         this.description = "Hatırlatmalar ve kanal etkinlikleri.";
         this.prefix = "!";
 
-        this.command("hatirlat", { description: "Hatırlatma kurar", usage: "<20dk | 21:30 | yarın 10:00> <ne?>", minArgs: 2, aliases: ["hatırlat", "hatirla"], cooldown: 2 }, (ctx) => {
-            const z = zamanCoz(ctx.args);
+        const zamanSecenegi = (zorunlu) => ({
+            name: "zaman", type: "string", description: "20dk, 1sa30dk, 21:30, yarın 10:00, cuma 21:00, 24.12 20:00", required: zorunlu, max_length: 30,
+            autocomplete: (ctx) => {
+                const q = String(ctx.focused ? ctx.focused.value : "").toLocaleLowerCase("tr");
+                const l = ZAMAN_ORNEKLERI.filter((z) => z.indexOf(q) === 0);
+                return (q && l.indexOf(q) < 0 ? [q] : []).concat(l).slice(0, 25);
+            },
+        });
+        // Slash'ta zaman ve metin ayrı gelir; yazılı komuttaki gibi tek argüman listesine çevrilir.
+        const argumanlar = (ctx, zamanAd, metinAd) => ctx.isInteraction
+            ? (String(ctx.options[zamanAd] || "") + " " + String(ctx.options[metinAd] || "")).trim().split(/\s+/)
+            : ctx.args;
+
+        this.command("hatirlat", {
+            description: "Hatırlatma kurar", usage: "<20dk | 21:30 | yarın 10:00> <ne?>", minArgs: 2, aliases: ["hatırlat", "hatirla"], cooldown: 2,
+            ephemeral: true,
+            options: [zamanSecenegi(true), { name: "ne", type: "string", description: "Ne hatırlatayım?", required: true, max_length: 500 }],
+        }, (ctx) => {
+            const z = zamanCoz(argumanlar(ctx, "zaman", "ne"));
             if (!z || !z.kalan) return ctx.reply("Anlayamadım. Örnek: !hatirlat 20dk çayı demle · !hatirlat yarın 10:00 fatura");
             if (z.zaman - Date.now() > EN_UZUN_GUN * 86400000) return ctx.reply("En fazla " + EN_UZUN_GUN + " gün sonrasına kurabilirsin.");
             const liste = this.liste("kisisel").filter((h) => h.kisi === ctx.user.userKey);
-            if (liste.length >= KISI_BASI_SINIR) return ctx.reply("En fazla " + KISI_BASI_SINIR + " hatırlatman olabilir. !hatirlatmalarim ile bak.");
+            if (liste.length >= KISI_BASI_SINIR) return ctx.reply("En fazla " + KISI_BASI_SINIR + " hatırlatman olabilir. /hatirlatmalarim ile bak.");
             const no = this.yeniNo();
             this.ekle("kisisel", { no, zaman: z.zaman, metin: z.kalan.slice(0, 500), kisi: ctx.user.userKey, ad: ctx.user.displayName, username: ctx.user.username || "", oda: ctx.roomKey });
             ctx.reply("⏰ Tamam, " + trYaz(z.zaman) + " hatırlatacağım. (no: " + no + ")");
         });
 
-        this.command("hatirlatmalarim", { description: "Kurduğun hatırlatmalar", aliases: ["hatırlatmalarım"] }, (ctx) => {
-            const l = this.liste("kisisel").filter((h) => h.kisi === ctx.user.userKey).sort((a, b) => a.zaman - b.zaman);
-            ctx.reply(l.length ? "⏰ Hatırlatmaların:\n" + l.map((h) => "#" + h.no + " · " + trYaz(h.zaman) + " · " + h.metin).join("\n") : "Kurulu hatırlatman yok.");
+        this.command("hatirlatmalarim", { description: "Kurduğun hatırlatmalar", aliases: ["hatırlatmalarım"], ephemeral: true, slash: true }, (ctx) => {
+            ctx.reply(this.hatirlatmaPaneli(ctx.user.userKey));
         });
 
-        this.command("sil", { description: "Hatırlatmanı siler", usage: "<no>", minArgs: 1 }, (ctx) => {
-            const no = parseInt(ctx.args[0].replace("#", ""));
-            const l = this.liste("kisisel");
-            const h = l.find((x) => x.no === no && x.kisi === ctx.user.userKey);
-            if (!h) return ctx.reply("Böyle bir hatırlatman yok.");
-            this.kaydet("kisisel", l.filter((x) => x !== h));
+        this.command("sil", {
+            description: "Hatırlatmanı siler", usage: "<no>", minArgs: 1, ephemeral: true,
+            options: [{ name: "no", type: "integer", description: "Hatırlatma", required: true, min: 1,
+                autocomplete: (ctx) => this.kisisel(ctx.user.userKey).map((h) => ({ name: kisalt("#" + h.no + " · " + trYaz(h.zaman) + " · " + h.metin, 100), value: h.no })) }],
+        }, (ctx) => {
+            const no = ctx.isInteraction ? ctx.options.no : parseInt(String(ctx.args[0]).replace("#", ""));
+            if (!this.hatirlatmaSil(ctx.user.userKey, no)) return ctx.reply("Böyle bir hatırlatman yok.");
             ctx.reply("🗑️ #" + no + " silindi.");
         });
 
-        this.command("etkinlik", { description: "Kanal etkinliği duyurur (yetkili)", usage: "<cuma 21:00 | 24.12 20:00> <başlık>", minArgs: 2 }, async (ctx) => {
-            if (!await yetkiliMi(this, ctx, "mention_everyone")) return ctx.reply("⛔ Etkinlik için \"@everyone Etiketle\" yetkisi gerekiyor.");
-            const z = zamanCoz(ctx.args);
-            if (!z || !z.kalan) return ctx.reply("Örnek: !etkinlik cuma 21:00 CS2 turnuvası");
-            if (this.liste("etkinlik").filter((e) => e.oda === ctx.roomKey).length >= ODA_BASI_ETKINLIK) return ctx.reply("Bu odada çok fazla etkinlik var.");
-            const no = this.yeniNo();
-            this.ekle("etkinlik", { no, zaman: z.zaman, metin: z.kalan.slice(0, 300), oda: ctx.roomKey, kuran: ctx.user.displayName, onHaber: z.zaman - Date.now() <= ON_HABER_DK * 60000 });
-            ctx.reply("📅 Etkinlik #" + no + ": " + z.kalan + " — " + trYaz(z.zaman) + ". " +
-                (z.zaman - Date.now() > ON_HABER_DK * 60000 ? ON_HABER_DK + " dk önce ve tam vaktinde" : "Tam vaktinde") + " duyurulacak.");
+        this.command("etkinlik", {
+            description: "Kanal etkinliği duyurur (yetkili)", usage: "<cuma 21:00 | 24.12 20:00> <başlık>", minArgs: 2,
+            requiredPerm: YETKI,
+            options: [zamanSecenegi(false), { name: "baslik", type: "string", description: "Etkinliğin adı", max_length: 300 }],
+        }, async (ctx) => {
+            if (!ctx.isInteraction && !await yetkiliMi(this, ctx, YETKI)) return ctx.reply("⛔ Etkinlik için \"@everyone Etiketle\" yetkisi gerekiyor.");
+            // / menüsünde zaman ya da başlık eksikse form açılır.
+            if (ctx.isInteraction && !(ctx.options.zaman && ctx.options.baslik)) return ctx.showModal(this.etkinlikFormu(ctx.options.zaman, ctx.options.baslik));
+            return this.etkinlikKur(ctx, argumanlar(ctx, "zaman", "baslik"));
         });
 
-        this.command("etkinlikler", { description: "Bu odadaki yaklaşan etkinlikler" }, (ctx) => {
+        this.modal("etk:form", async (ctx) => {
+            if (!await yetkiliMi(this, ctx, YETKI)) return ctx.reply("⛔ Etkinlik için \"@everyone Etiketle\" yetkisi gerekiyor.", { ephemeral: true });
+            const args = (String(ctx.field("zaman") || "") + " " + String(ctx.field("baslik") || "")).trim().split(/\s+/);
+            return this.etkinlikKur(ctx, args, String(ctx.field("aciklama") || "").trim().slice(0, 500));
+        });
+
+        this.command("etkinlikler", { description: "Bu odadaki yaklaşan etkinlikler", slash: true }, (ctx) => {
             const l = this.liste("etkinlik").filter((e) => e.oda === ctx.roomKey).sort((a, b) => a.zaman - b.zaman);
-            ctx.reply(l.length ? "📅 Yaklaşan etkinlikler:\n" + l.map((e) => "#" + e.no + " · " + trYaz(e.zaman) + " · " + e.metin).join("\n") : "Yaklaşan etkinlik yok.");
+            ctx.reply(l.length ? "📅 Yaklaşan etkinlikler:\n" + l.map((e) => "#" + e.no + " · " + trYaz(e.zaman) + " · " + e.metin +
+                ((e.katilanlar || []).length ? " (✋ " + e.katilanlar.length + ")" : "")).join("\n") : "Yaklaşan etkinlik yok.");
         });
 
-        this.command("etkinliksil", { description: "Etkinliği iptal eder (yetkili)", usage: "<no>", minArgs: 1 }, async (ctx) => {
-            if (!await yetkiliMi(this, ctx, "mention_everyone")) return ctx.reply("⛔ Yetkin yok.");
-            const no = parseInt(ctx.args[0].replace("#", ""));
+        this.command("etkinliksil", {
+            description: "Etkinliği iptal eder (yetkili)", usage: "<no>", minArgs: 1, requiredPerm: YETKI,
+            options: [{ name: "no", type: "integer", description: "Etkinlik", required: true, min: 1,
+                autocomplete: (ctx) => this.liste("etkinlik").filter((e) => e.oda === ctx.roomKey)
+                    .map((e) => ({ name: kisalt("#" + e.no + " · " + trYaz(e.zaman) + " · " + e.metin, 100), value: e.no })) }],
+        }, async (ctx) => {
+            if (!ctx.isInteraction && !await yetkiliMi(this, ctx, YETKI)) return ctx.reply("⛔ Yetkin yok.");
+            const no = ctx.isInteraction ? ctx.options.no : parseInt(String(ctx.args[0]).replace("#", ""));
             const l = this.liste("etkinlik");
             const e = l.find((x) => x.no === no && x.oda === ctx.roomKey);
-            if (!e) return ctx.reply("Bu odada #" + no + " diye bir etkinlik yok.");
+            if (!e) return ctx.reply("Bu odada #" + no + " diye bir etkinlik yok.", { ephemeral: true });
             this.kaydet("etkinlik", l.filter((x) => x !== e));
+            this.mesajiKapat(e, "❌ İptal edildi.");
             ctx.reply("❌ \"" + e.metin + "\" iptal edildi.");
+        });
+
+        // --- düğmeler: etkinliğe katılım, hatırlatma silme menüsü
+        this.component("etk", async (ctx) => {
+            const [, islem, noYazi] = ctx.customId.split(":");
+            const l = this.liste("etkinlik");
+            const e = l.find((x) => x.no === parseInt(noYazi) && x.oda === ctx.roomKey);
+            if (!e) return ctx.reply("Bu etkinlik bitti ya da iptal edildi.", { ephemeral: true });
+            e.katilanlar = e.katilanlar || [];
+            if (islem === "kim") {
+                return ctx.reply(e.katilanlar.length ? "✋ Katılanlar: " + e.katilanlar.map((k) => k.a).join(", ") : "Henüz katılan yok.", { ephemeral: true });
+            }
+            const i = e.katilanlar.findIndex((k) => k.k === ctx.user.userKey);
+            if (i >= 0) e.katilanlar.splice(i, 1);
+            else if (e.katilanlar.length >= EN_COK_KATILAN) return ctx.reply("Katılımcı listesi dolu.", { ephemeral: true });
+            else e.katilanlar.push({ k: ctx.user.userKey, u: ctx.user.username || "", a: ctx.user.displayName });
+            this.kaydet("etkinlik", l);
+            await ctx.update(this.etkinlikMesaji(e));
+            ctx.followUp(i >= 0 ? "Katılımını geri aldım." : "✋ Katılımın kaydedildi; başlarken seni etiketleyeceğim.", { ephemeral: true });
+        });
+
+        this.component("hat:sil", (ctx) => {
+            for (const v of ctx.values) this.hatirlatmaSil(ctx.user.userKey, parseInt(v));
+            return ctx.update(this.hatirlatmaPaneli(ctx.user.userKey));
         });
     }
 
+    // ---------------------------------------------------------------- kişisel hatırlatmalar
+    kisisel(userKey) { return this.liste("kisisel").filter((h) => h.kisi === userKey).sort((a, b) => a.zaman - b.zaman); }
+    hatirlatmaSil(userKey, no) {
+        const l = this.liste("kisisel");
+        const h = l.find((x) => x.no === no && x.kisi === userKey);
+        if (!h) return false;
+        this.kaydet("kisisel", l.filter((x) => x !== h));
+        return true;
+    }
+    hatirlatmaPaneli(userKey) {
+        const l = this.kisisel(userKey);
+        if (!l.length) return { content: "Kurulu hatırlatman yok. Kurmak için: /hatirlat", components: [] };
+        const menu = new StringSelectMenuBuilder().setCustomId("hat:sil").setPlaceholder("Silmek istediklerini seç")
+            .setMinValues(1).setMaxValues(l.length)
+            .addOptions(l.map((h) => ({ label: kisalt("#" + h.no + " · " + h.metin, 100), value: String(h.no), description: trYaz(h.zaman) })));
+        return {
+            content: "⏰ Hatırlatmaların:\n" + l.map((h) => "#" + h.no + " · " + trYaz(h.zaman) + " · " + h.metin).join("\n"),
+            components: [new ActionRowBuilder().addComponents(menu)],
+        };
+    }
+
+    // ---------------------------------------------------------------- etkinlikler
+    etkinlikFormu(zaman, baslik) {
+        const z = new TextInputBuilder().setCustomId("zaman").setLabel("Ne zaman? (cuma 21:00, 24.12 20:00, 2sa)").setStyle(TextInputStyle.Short)
+            .setRequired(true).setMaxLength(30).setPlaceholder("cuma 21:00");
+        const b = new TextInputBuilder().setCustomId("baslik").setLabel("Başlık").setStyle(TextInputStyle.Short)
+            .setRequired(true).setMaxLength(300).setPlaceholder("CS2 turnuvası");
+        if (zaman) z.setValue(String(zaman));
+        if (baslik) b.setValue(String(baslik));
+        return new ModalBuilder().setCustomId("etk:form").setTitle("Etkinlik").addComponents(z, b,
+            new TextInputBuilder().setCustomId("aciklama").setLabel("Açıklama (isteğe bağlı)").setStyle(TextInputStyle.Paragraph)
+                .setRequired(false).setMaxLength(500));
+    }
+
+    async etkinlikKur(ctx, args, aciklama) {
+        const z = zamanCoz(args);
+        if (!z || !z.kalan) return ctx.reply("Zamanı anlayamadım. Örnek: cuma 21:00 · 24.12 20:00 · 2sa", { ephemeral: true });
+        if (z.zaman - Date.now() > EN_UZUN_GUN * 86400000) return ctx.reply("En fazla " + EN_UZUN_GUN + " gün sonrasına kurabilirsin.", { ephemeral: true });
+        if (this.liste("etkinlik").filter((e) => e.oda === ctx.roomKey).length >= ODA_BASI_ETKINLIK) return ctx.reply("Bu odada çok fazla etkinlik var.", { ephemeral: true });
+        const no = this.yeniNo();
+        const e = {
+            no, zaman: z.zaman, metin: z.kalan.slice(0, 300), aciklama: aciklama || "", oda: ctx.roomKey, kuran: ctx.user.displayName,
+            onHaber: z.zaman - Date.now() <= ON_HABER_DK * 60000, katilanlar: [], mesaj: "",
+        };
+        this.ekle("etkinlik", e);
+        const r = await ctx.reply(this.etkinlikMesaji(e));
+        // Başlayınca ya da iptalde düğmeleri kaldırmak için mesajın anahtarı saklanır.
+        if (r && r.messageKey) this.guncelle(no, (x) => { x.mesaj = r.messageKey; });
+    }
+
+    /** Etkinlik mesajı ve katılım düğmeleri; not verilirse (başladı / iptal) düğmesiz son hâli. */
+    etkinlikMesaji(e, not) {
+        const n = (e.katilanlar || []).length;
+        const ust = "📅 Etkinlik #" + e.no + ": " + e.metin + "\n🕒 " + trYaz(e.zaman) + " · düzenleyen " + e.kuran +
+            (e.aciklama ? "\n" + e.aciklama : "");
+        if (not) return { content: ust + "\n✋ " + n + " kişi katıldı. " + not, components: [] };
+        const content = ust + "\n" + (e.onHaber ? "Tam vaktinde" : ON_HABER_DK + " dk önce ve tam vaktinde") + " duyurulacak. ✋ " + n + " kişi katılıyor.";
+        return {
+            content,
+            components: [new ActionRowBuilder().addComponents(
+                new ButtonBuilder().setCustomId("etk:katil:" + e.no).setLabel("Katılıyorum").setStyle(ButtonStyle.Success).setEmoji("✋"),
+                new ButtonBuilder().setCustomId("etk:kim:" + e.no).setLabel("Kimler katılıyor?").setStyle(ButtonStyle.Secondary))],
+        };
+    }
+
+    mesajiKapat(e, not) {
+        if (!e.mesaj) return;
+        this.editMessage(e.mesaj, this.etkinlikMesaji(e, not), e.oda)
+            .catch((err) => console.warn("Etkinlik mesajı düzenlenemedi: " + err.message));
+    }
+
+    // ---------------------------------------------------------------- kayıt
     liste(tur) { return this.getState(tur, "kayitlar") || []; }
     kaydet(tur, l) { this.setState(tur, l, true, "kayitlar"); }
     ekle(tur, kayit) { const l = this.liste(tur); l.push(kayit); this.kaydet(tur, l); }
+    guncelle(no, fn) { const l = this.liste("etkinlik"); const e = l.find((x) => x.no === no); if (e) { fn(e); this.kaydet("etkinlik", l); } }
     yeniNo() { const n = (this.getState("sayac", "kayitlar") || 0) + 1; this.setState("sayac", n, true, "kayitlar"); return n; }
 
     tik() {
@@ -174,7 +303,9 @@ class Hatirlatici extends VoxBot {
                 e.onHaber = true; degisti = true;
             }
             if (e.zaman <= simdi) {
-                this.sendMessage("🎉 @everyone Başlıyor: " + e.metin, e.oda);
+                const katilan = (e.katilanlar || []).slice(0, 50).map((k) => (k.u ? "@" + k.u : k.a));
+                this.sendMessage("🎉 @everyone Başlıyor: " + e.metin + (katilan.length ? "\n✋ " + katilan.join(" ") : ""), e.oda);
+                this.mesajiKapat(e, "🎉 Başladı.");
                 degisti = true;
                 continue;
             }

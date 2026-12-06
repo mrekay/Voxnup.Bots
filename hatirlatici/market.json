@@ -1,14 +1,14 @@
 {
   "id": "hatirlatici",
   "name": "Hatırlatıcı",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "category": "utility",
-  "description": "Kişisel hatırlatmalar ve kanal etkinlikleri; etkinlikler 15 dk önce ve tam vaktinde @everyone ile duyurulur.",
+  "description": "Kişisel hatırlatmalar ve kanal etkinlikleri; etkinliğe Katılıyorum düğmesiyle katılınır, 15 dk önce ve tam vaktinde @everyone ile duyurulur.",
   "type": "open-source",
   "license": "MIT",
   "author": "Voxnup",
   "entry": "hatirlatici.js",
-  "minBotManager": "2.1.0",
+  "minBotManager": "3.0.0",
   "commandPrefix": "!",
   "permissions": [
     "send_messages",
@@ -17,19 +17,19 @@
   ],
   "commands": [
     {
-      "usage": "!hatirlat <zaman> <ne?>",
+      "usage": "/hatirlat zaman:<zaman> ne:<ne?> · !hatirlat <zaman> <ne?>",
       "description": "Zaman: 20dk, 1sa30dk, 3g, 21:30, yarın 10:00, cuma 21:00, 24.12 20:00"
     },
     {
-      "usage": "!hatirlatmalarim · !sil <no>",
-      "description": "Hatırlatmaların / silme"
+      "usage": "/hatirlatmalarim · /sil no:<seç>",
+      "description": "Hatırlatmaların (listeden seçip silinir) / silme"
     },
     {
-      "usage": "!etkinlik <zaman> <başlık>",
-      "description": "Kanal etkinliği (@everyone Etiketle yetkisi)"
+      "usage": "/etkinlik [zaman] [baslik] · !etkinlik <zaman> <başlık>",
+      "description": "Kanal etkinliği; eksik bilgide form açılır, mesajda Katılıyorum düğmesi (@everyone Etiketle yetkisi)"
     },
     {
-      "usage": "!etkinlikler · !etkinliksil <no>",
+      "usage": "/etkinlikler · /etkinliksil no:<seç>",
       "description": "Yaklaşan etkinlikler / iptal"
     }
   ],
