@@ -1,41 +1,41 @@
 {
   "id": "piyasa",
   "name": "Piyasa",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "category": "utility",
   "description": "Döviz, altın ve kripto fiyatları; hafta içi her sabah istediğin saatte piyasa özeti.",
   "type": "open-source",
   "license": "MIT",
   "author": "Voxnup",
   "entry": "piyasa.js",
-  "minBotManager": "2.1.0",
+  "minBotManager": "3.0.0",
   "commandPrefix": "!",
   "permissions": [
     "send_messages"
   ],
   "commands": [
     {
-      "usage": "!dolar · !euro · !sterlin",
-      "description": "Döviz (alış/satış/değişim)"
+      "usage": "/fiyat kalem:<seç> · !dolar · !euro · !sterlin",
+      "description": "Döviz (alış/satış/değişim); yanıtta Yenile düğmesi"
     },
     {
-      "usage": "!altin · !ceyrek · !yarim · !tam · !gumus · !ons · !brent",
+      "usage": "/fiyat kalem:<seç> · !altin · !ceyrek · !yarim · !tam · !gumus · !ons · !brent",
       "description": "Altın ve emtia"
     },
     {
-      "usage": "!btc · !eth · !sol · !usdt",
+      "usage": "/fiyat kalem:<seç> · !btc · !eth · !sol · !usdt",
       "description": "Kripto"
     },
     {
-      "usage": "!kur <kod>",
-      "description": "Herhangi bir döviz, ör. !kur CHF"
+      "usage": "/kur kod:<kod> · !kur <kod>",
+      "description": "Herhangi bir döviz, ör. CHF; kod yazarken önerilir"
     },
     {
-      "usage": "!piyasa",
+      "usage": "/piyasa · !piyasa",
       "description": "Kısa özet"
     },
     {
-      "usage": "!ozet <SS:DD | kapat>",
+      "usage": "/ozet saat:<SS:DD | kapat> · !ozet <SS:DD | kapat>",
       "description": "Hafta içi her gün bu odaya özet (Kanalı Yönet)"
     }
   ],
