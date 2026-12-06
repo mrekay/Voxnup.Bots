@@ -9,6 +9,7 @@
  *   !ses <0-200>        ses düzeyi (%)  !calan   şu an ne çalıyor
  *   !istasyonlar        hazır ve kayıtlı istasyonlar (ör. !cal virgin, !cal joy türk)
  *   !istasyon ekle <ad> <adres> · !istasyon sil <ad>   (Üyeleri Taşı yetkisi)
+ *   Aynı komutlar / menüsünde de var: /cal (istasyon listeden seçilir), /dur, /ses, /calan, /istasyonlar, /katil, /ayril
  *
  * Bot Manager 2.2+ (bot.voice). MP3, Ogg Vorbis ve WAV ek kurulum olmadan çalınır; AAC/HLS gibi
  * diğer akışlar için Bot Manager'ın makinesinde ffmpeg kurulu olmalı.
@@ -58,7 +59,7 @@ class Radyo extends VoxBot {
         this.calan = null;        // { ad, adres, isteyen }
         this.bosZamanlayici = 0;
 
-        this.command("katil", { description: "Bulunduğun sesli odaya gelir", aliases: ["katıl", "gel"], cooldown: 3 }, async (ctx) => {
+        this.command("katil", { description: "Bulunduğun sesli odaya gelir", aliases: ["katıl", "gel"], cooldown: 3, slash: true }, async (ctx) => {
             this.metinOdasi = ctx.roomKey;
             const oda = await this.kullaniciOdasi(ctx);
             if (!oda) return;
@@ -72,9 +73,15 @@ class Radyo extends VoxBot {
             }
         });
 
-        this.command("cal", { description: "Adres ya da kayıtlı istasyon çalar", usage: "<adres | istasyon adı>", minArgs: 1, aliases: ["çal", "oynat"], cooldown: 3 }, async (ctx) => {
+        this.command("cal", { description: "Radyo istasyonu ya da ses adresi çalar", usage: "<adres | istasyon adı>", minArgs: 1, aliases: ["çal", "oynat"], cooldown: 3,
+            // / menüsünde: istasyon listeden seçilir ya da adres yazılır (biri yeter).
+            options: [
+                { name: "istasyon", description: "Hazır istasyon", type: "string", choices: HAZIR.map((i) => ({ name: i.ad, value: i.ad })) },
+                { name: "adres", description: "Ses adresi ya da kanalın kaydettiği istasyonun adı", type: "string", max_length: 500 },
+            ] }, async (ctx) => {
             this.metinOdasi = ctx.roomKey;
-            const istek = ctx.rawArgs.trim();
+            const istek = ctx.isInteraction ? String((ctx.options && (ctx.options.istasyon || ctx.options.adres)) || "").trim() : ctx.rawArgs.trim();
+            if (!istek) return ctx.reply("Bir istasyon seç ya da adres yaz.", { ephemeral: true });
             const ist = this.istasyonBul(istek);
             const adres = ist ? ist.adres : istek;
             if (!adresMi(adres)) return ctx.reply("Bir http(s) adresi ya da kayıtlı istasyon adı yaz. Örnek: !cal https://ornek.com/yayin.mp3 · !istasyonlar");
@@ -97,14 +104,14 @@ class Radyo extends VoxBot {
             }
         });
 
-        this.command("dur", { description: "Durdurur", aliases: ["durdur", "stop"] }, async (ctx) => {
+        this.command("dur", { description: "Çalanı durdurur", aliases: ["durdur", "stop"], slash: true }, async (ctx) => {
             if (!(await this.ayniOdadaMi(ctx))) return;
             this.calan = null;
             this.voice.stop();
             ctx.reply("⏹️ Durdu.");
         });
 
-        this.command("ayril", { description: "Sesli odadan çıkar", aliases: ["ayrıl", "cik", "çık"] }, async (ctx) => {
+        this.command("ayril", { description: "Sesli odadan çıkar", aliases: ["ayrıl", "cik", "çık"], slash: true }, async (ctx) => {
             if (!this.voice.roomKey) return ctx.reply("Bir sesli odada değilim.");
             if (!(await this.ayniOdadaMi(ctx))) return;
             this.calan = null;
@@ -112,7 +119,8 @@ class Radyo extends VoxBot {
             ctx.reply("👋 Görüşürüz.");
         });
 
-        this.command("ses", { description: "Ses düzeyi (%)", usage: "<0-200>", minArgs: 1 }, async (ctx) => {
+        this.command("ses", { description: "Ses düzeyi (%)", usage: "<0-200>", minArgs: 1,
+            options: [{ name: "yuzde", description: "0 ile 200 arası", type: "integer", required: true, min: 0, max: 200 }] }, async (ctx) => {
             if (!(await this.ayniOdadaMi(ctx))) return;
             const n = parseInt(ctx.args[0].replace("%", ""), 10);
             if (isNaN(n) || n < 0 || n > 200) return ctx.reply("0 ile 200 arasında bir sayı yaz. Örnek: !ses 60");
@@ -121,13 +129,13 @@ class Radyo extends VoxBot {
             ctx.reply("🔊 Ses: %" + Math.round(v * 100));
         });
 
-        this.command("calan", { description: "Şu an ne çalıyor", aliases: ["çalan", "np"] }, (ctx) => {
+        this.command("calan", { description: "Şu an ne çalıyor", aliases: ["çalan", "np"], slash: true }, (ctx) => {
             const s = this.voice.state;
             if (!this.calan || !s.playing) return ctx.reply("Şu an bir şey çalmıyor.");
             ctx.reply("📻 " + this.calan.ad + " · isteyen: " + this.calan.isteyen + " · ses %" + Math.round(s.volume * 100));
         });
 
-        this.command("istasyonlar", { description: "Hazır ve kayıtlı istasyonlar", aliases: ["radyolar"] }, (ctx) => {
+        this.command("istasyonlar", { description: "Hazır ve kayıtlı istasyonlar", aliases: ["radyolar"], slash: true }, (ctx) => {
             const kendi = Object.values(this.istasyonlar());
             ctx.reply("📻 Hazır istasyonlar (çalmak için !cal <ad>):\n" + HAZIR.map((i) => "• " + i.ad).join("\n")
                 + (kendi.length ? "\n\n⭐ Kanalın istasyonları:\n" + kendi.map((i) => "• " + i.ad).join("\n")
