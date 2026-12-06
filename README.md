@@ -10,6 +10,7 @@
 | [Piyasa](piyasa/) | Araçlar | Döviz, altın, kripto; günlük piyasa özeti |
 | [Hatırlatıcı](hatirlatici/) | Araçlar | Hatırlatmalar ve kanal etkinlikleri |
 | [Eğlence](eglence/) | Eğlence | Zar, anket, bilgi yarışması, seviye sistemi |
+| [Radyo](radyo/) | Eğlence | Sesli odada internet radyosu ve ses adresi çalar |
 
 ## En kolay yol: VoxBotMarket
 
