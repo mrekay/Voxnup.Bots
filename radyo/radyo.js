@@ -52,7 +52,7 @@ class Radyo extends VoxBot {
     constructor() {
         super();
         this.name = "radyo";
-        this.version = "1.0.0";
+        this.version = "1.1.0";
         this.description = "Sesli odada internet radyosu ve ses adresi çalar.";
         this.prefix = "!";
         this.metinOdasi = null;   // son komutun yazıldığı oda (duyurular buraya)
