@@ -7,7 +7,7 @@
  *   !cal <adres|ad>     adresi (https://...mp3, Icecast/Shoutcast akışı) ya da kayıtlı istasyonu çalar
  *   !dur                durdurur        !ayril   odadan çıkar
  *   !ses <0-200>        ses düzeyi (%)  !calan   şu an ne çalıyor
- *   !istasyonlar        kayıtlı istasyonlar
+ *   !istasyonlar        hazır ve kayıtlı istasyonlar (ör. !cal virgin, !cal joy türk)
  *   !istasyon ekle <ad> <adres> · !istasyon sil <ad>   (Üyeleri Taşı yetkisi)
  *
  * Bot Manager 2.2+ (bot.voice). MP3, Ogg Vorbis ve WAV ek kurulum olmadan çalınır; AAC/HLS gibi
@@ -17,6 +17,20 @@
 
 const BOS_ODA_CIKIS_SN = 60;   // odada kimse kalmazsa bu kadar sonra çıkar
 const EN_COK_ISTASYON = 30;
+const ST = "https://playerservices.streamtheworld.com/api/livestream-redirect/";
+// Hazır istasyonlar (MP3 akışı; ek kurulum gerekmez). Kanalın kendi kaydettiği aynı adlı istasyon öne geçer.
+const HAZIR = [
+    { ad: "Virgin Radio", adres: ST + "VIRGIN_RADIO.mp3" },
+    { ad: "Joy Türk",     adres: ST + "JOY_TURK.mp3" },
+    { ad: "Joy FM",       adres: ST + "JOY_FM.mp3" },
+    { ad: "Joy Jazz",     adres: ST + "JOY_JAZZ.mp3" },
+    { ad: "Metro FM",     adres: ST + "METRO_FM.mp3" },
+    { ad: "Süper FM",     adres: ST + "SUPER_FM.mp3" },
+    { ad: "Power Pop",    adres: "https://listen.powerapp.com.tr/powerpop/mpeg/icecast.audio" },
+];
+// "Joy Türk", "joyturk", "joy-türk", "JOYTÜRK" hepsi aynı anahtara düşer.
+const anahtar = (s) => String(s || "").toLocaleLowerCase("tr").replace(/ı/g, "i").replace(/ü/g, "u").replace(/ö/g, "o")
+    .replace(/ş/g, "s").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/[^a-z0-9]/g, "");
 
 function etiket(bot, u) {
     if (typeof bot.mention === "function") return bot.mention(u);
@@ -61,7 +75,7 @@ class Radyo extends VoxBot {
         this.command("cal", { description: "Adres ya da kayıtlı istasyon çalar", usage: "<adres | istasyon adı>", minArgs: 1, aliases: ["çal", "oynat"], cooldown: 3 }, async (ctx) => {
             this.metinOdasi = ctx.roomKey;
             const istek = ctx.rawArgs.trim();
-            const ist = this.istasyonlar()[istek.toLowerCase()];
+            const ist = this.istasyonBul(istek);
             const adres = ist ? ist.adres : istek;
             if (!adresMi(adres)) return ctx.reply("Bir http(s) adresi ya da kayıtlı istasyon adı yaz. Örnek: !cal https://ornek.com/yayin.mp3 · !istasyonlar");
 
@@ -113,10 +127,11 @@ class Radyo extends VoxBot {
             ctx.reply("📻 " + this.calan.ad + " · isteyen: " + this.calan.isteyen + " · ses %" + Math.round(s.volume * 100));
         });
 
-        this.command("istasyonlar", { description: "Kayıtlı istasyonlar", aliases: ["radyolar"] }, (ctx) => {
-            const l = Object.values(this.istasyonlar());
-            ctx.reply(l.length ? "📻 İstasyonlar (çalmak için !cal <ad>):\n" + l.map((i) => "• " + i.ad).join("\n")
-                : "Kayıtlı istasyon yok. Eklemek için: !istasyon ekle <ad> <adres>");
+        this.command("istasyonlar", { description: "Hazır ve kayıtlı istasyonlar", aliases: ["radyolar"] }, (ctx) => {
+            const kendi = Object.values(this.istasyonlar());
+            ctx.reply("📻 Hazır istasyonlar (çalmak için !cal <ad>):\n" + HAZIR.map((i) => "• " + i.ad).join("\n")
+                + (kendi.length ? "\n\n⭐ Kanalın istasyonları:\n" + kendi.map((i) => "• " + i.ad).join("\n")
+                    : "\n\nKendi istasyonunu eklemek için: !istasyon ekle <ad> <adres>"));
         });
 
         this.command("istasyon", { description: "İstasyon ekler/siler (Üyeleri Taşı yetkisi)", usage: "ekle <ad> <adres> | sil <ad>", minArgs: 2 }, async (ctx) => {
@@ -144,6 +159,15 @@ class Radyo extends VoxBot {
     }
 
     istasyonlar() { return this.getState("istasyonlar") || {}; }
+
+    /** Önce kanalın kaydettiği, sonra hazır istasyonlar; ad yazımı (büyük harf, boşluk, Türkçe harf) önemsiz. */
+    istasyonBul(istek) {
+        const k = anahtar(istek);
+        if (!k) return null;
+        const kendi = Object.values(this.istasyonlar()).find((i) => anahtar(i.ad) === k);
+        if (kendi) return kendi;
+        return HAZIR.find((i) => anahtar(i.ad) === k) || HAZIR.find((i) => anahtar(i.ad).replace(/(radio|fm)$/, "") === k) || null;
+    }
 
     /** Komutu yazanın sesli odası; değilse uyarır ve null döner. */
     async kullaniciOdasi(ctx) {
