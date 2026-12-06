@@ -2,7 +2,7 @@
 
 `Eğlence` `MIT` `Bot Manager 3.0+`
 
-Sesli odaya katılır, internet radyosu ya da ses adresi çalar; kayıtlı istasyon listesi.
+Sesli odaya katılır; Virgin Radio, Joy Türk, Metro FM gibi hazır istasyonları ya da istediğin ses adresini çalar.
 
 ## Kendi botun olarak çalıştır
 
@@ -16,17 +16,19 @@ Sesli odaya katılır, internet radyosu ya da ses adresi çalar; kayıtlı istas
 
 Botun rolüne sesli odalarda **Bağlan** ve **Konuş** izni ver. Sahne odasında bot dinleyici olarak girer; bir moderatör onu konuşmacı yapmalı.
 
-İstasyon listesi boş başlar. "Üyeleri Taşı" yetkisi olanlar ekler: `!istasyon ekle Lo-fi https://ornek.com/lofi.mp3`
+Hazır istasyonlar: Virgin Radio, Joy Türk, Joy FM, Joy Jazz, Metro FM, Süper FM, Power Pop. Ad yazımı serbest: `!cal virgin`, `!cal joyturk`. Kanalın kendi istasyonlarını "Üyeleri Taşı" yetkisi olanlar ekler: `!istasyon ekle Lo-fi https://ornek.com/lofi.mp3` (hazır listeye eklemek için dosyadaki `HAZIR` dizisini düzenle).
 
 ## Komutlar
 
+Komutlar `/` menüsünde de var; `!` ile yazmak da çalışır.
+
 | Komut | Ne yapar |
 |---|---|
-| `!katil` | Bulunduğun sesli odaya gelir |
-| `!cal <adres \| istasyon>` | İnternet radyosu ya da ses adresi çalar (MP3, Ogg; diğerleri ffmpeg ile) |
-| `!dur · !ayril` | Durdurur / odadan çıkar |
-| `!ses <0-200> · !calan` | Ses düzeyi / şu an çalan |
-| `!istasyonlar · !istasyon ekle <ad> <adres> · !istasyon sil <ad>` | Kayıtlı istasyonlar (ekleme/silme: Üyeleri Taşı yetkisi) |
+| `/cal istasyon:<seç>` · `!cal <istasyon \| adres>` | Hazır istasyon ya da ses adresi çalar (MP3, Ogg; diğerleri ffmpeg ile) |
+| `/katil` · `/dur` · `/ayril` | Odaya gelir / durdurur / odadan çıkar |
+| `/ses yuzde:<0-200>` · `/calan` | Ses düzeyi / şu an çalan |
+| `/istasyonlar` | Hazır ve kanalın kaydettiği istasyonlar |
+| `!istasyon ekle <ad> <adres>` · `!istasyon sil <ad>` | Kanala istasyon kaydeder (Üyeleri Taşı yetkisi) |
 
 ## Gerekli kanal izinleri
 
@@ -40,4 +42,4 @@ Mesaj Gönder, Bağlan, Konuş
 - Odada bottan başka kimse kalmazsa bot 60 sn sonra çıkar.
 - Çaldığınız yayının telif ve yayın haklarından siz sorumlusunuz.
 
-Komut adlarının önünde `!` var. `/radyo:` biçimi her zaman çalışır; botun hesap adını değiştirirsen `/<yeni ad>:komut` olur.
+Hazır istasyonların akışları radyoların kendi yayın adresleridir; bir istasyon adresini değiştirirse `HAZIR` dizisini güncelle.

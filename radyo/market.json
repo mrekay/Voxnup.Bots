@@ -1,9 +1,9 @@
 {
   "id": "radyo",
   "name": "Radyo",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "category": "fun",
-  "description": "Sesli odaya katılır, internet radyosu ya da ses adresi çalar; kayıtlı istasyon listesi.",
+  "description": "Sesli odaya katılır; Virgin Radio, Joy Türk, Metro FM gibi hazır istasyonları ya da istediğin ses adresini çalar.",
   "type": "open-source",
   "license": "MIT",
   "author": "Voxnup",
@@ -17,24 +17,24 @@
   ],
   "commands": [
     {
-      "usage": "!katil",
-      "description": "Bulunduğun sesli odaya gelir"
+      "usage": "/cal istasyon:<seç> · !cal <istasyon | adres>",
+      "description": "Hazır istasyon (Virgin Radio, Joy Türk, Joy FM, Joy Jazz, Metro FM, Süper FM, Power Pop) ya da ses adresi çalar"
     },
     {
-      "usage": "!cal <adres | istasyon>",
-      "description": "İnternet radyosu ya da ses adresi çalar (MP3, Ogg; diğerleri ffmpeg ile)"
+      "usage": "/katil · /dur · /ayril",
+      "description": "Odaya gelir / durdurur / odadan çıkar"
     },
     {
-      "usage": "!dur · !ayril",
-      "description": "Durdurur / odadan çıkar"
-    },
-    {
-      "usage": "!ses <0-200> · !calan",
+      "usage": "/ses yuzde:<0-200> · /calan",
       "description": "Ses düzeyi / şu an çalan"
     },
     {
-      "usage": "!istasyonlar · !istasyon ekle <ad> <adres> · !istasyon sil <ad>",
-      "description": "Kayıtlı istasyonlar (ekleme/silme: Üyeleri Taşı yetkisi)"
+      "usage": "/istasyonlar",
+      "description": "Hazır ve kanalın kaydettiği istasyonlar"
+    },
+    {
+      "usage": "!istasyon ekle <ad> <adres> · !istasyon sil <ad>",
+      "description": "Kanala istasyon kaydeder (Üyeleri Taşı yetkisi)"
     }
   ],
   "dataSources": []
