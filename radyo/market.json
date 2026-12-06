@@ -1,9 +1,9 @@
 {
   "id": "radyo",
   "name": "Radyo",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "category": "fun",
-  "description": "Sesli odaya katılır; Virgin Radio, Joy Türk, Metro FM gibi hazır istasyonları ya da istediğin ses adresini çalar.",
+  "description": "Sesli odaya katılır; Virgin Radio, Joy Türk, Metro FM gibi hazır istasyonları ya da istediğin ses adresini çalar. Eklendiği her kanalda ayrı ve aynı anda çalar.",
   "type": "open-source",
   "license": "MIT",
   "author": "Voxnup",

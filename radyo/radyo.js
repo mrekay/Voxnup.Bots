@@ -11,6 +11,8 @@
  *   !istasyon ekle <ad> <adres> · !istasyon sil <ad>   (Üyeleri Taşı yetkisi)
  *   Aynı komutlar / menüsünde de var: /cal (istasyon listeden seçilir), /dur, /ses, /calan, /istasyonlar, /katil, /ayril
  *
+ * Bot eklendiği her kanalda ayrı çalar: kanal başına bir sesli oda, kendi istasyonu ve ses düzeyiyle
+ * (this.voice.for(kanal); eski Bot Manager'da bot aynı anda tek odadadır).
  * Bot Manager 2.2+ (bot.voice). MP3, Ogg Vorbis ve WAV ek kurulum olmadan çalınır; AAC/HLS gibi
  * diğer akışlar için Bot Manager'ın makinesinde ffmpeg kurulu olmalı.
  * Botun rolünde sesli odada "Bağlan" ve "Konuş" izni olmalı.
@@ -46,26 +48,29 @@ async function yetkiliMi(bot, ctx, izin) {
     } catch (_) { return false; }
 }
 const adresMi = (s) => /^https?:\/\/\S+$/i.test(s || "");
+/** Kanalın ses oturumu (kanal başına bir oda); eski SDK'da ya da kanal bilinmezken botun tek oturumu. */
+const sesi = (bot, kanal) => (kanal && typeof bot.voice.for === "function" ? bot.voice.for(kanal) : bot.voice);
 const kisalt = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
 
 class Radyo extends VoxBot {
     constructor() {
         super();
         this.name = "radyo";
-        this.version = "1.1.0";
+        this.version = "1.2.0";
         this.description = "Sesli odada internet radyosu ve ses adresi çalar.";
         this.prefix = "!";
-        this.metinOdasi = null;   // son komutun yazıldığı oda (duyurular buraya)
-        this.calan = null;        // { ad, adres, isteyen }
-        this.bosZamanlayici = 0;
+        // Kanal anahtarı → { metinOdasi (duyurular buraya), calan: { ad, adres, isteyen }, bosZamanlayici }
+        this.kanallar = new Map();
 
         this.command("katil", { description: "Bulunduğun sesli odaya gelir", aliases: ["katıl", "gel"], cooldown: 3, slash: true }, async (ctx) => {
-            this.metinOdasi = ctx.roomKey;
+            const k = this.kanal(ctx);
+            const ses = sesi(this, ctx.channelKey);
             const oda = await this.kullaniciOdasi(ctx);
             if (!oda) return;
-            if (this.voice.roomKey === oda) return ctx.reply("Zaten buradayım. 📻 !cal <adres> ile başlat.");
+            if (ses.roomKey === oda) return ctx.reply("Zaten buradayım. 📻 !cal <adres> ile başlat.");
             try {
-                const r = await this.voice.join(oda);
+                const r = await this.katil(ses, oda, ctx.channelKey);
+                k.calan = null;
                 ctx.reply(r.canSpeak ? "📻 Geldim. Çalmak için: !cal <adres ya da istasyon>"
                     : "Odaya girdim ama burada konuşma iznim yok; rolüme \"Konuş\" izni verilmeli.");
             } catch (e) {
@@ -79,7 +84,8 @@ class Radyo extends VoxBot {
                 { name: "istasyon", description: "Hazır istasyon", type: "string", choices: HAZIR.map((i) => ({ name: i.ad, value: i.ad })) },
                 { name: "adres", description: "Ses adresi ya da kanalın kaydettiği istasyonun adı", type: "string", max_length: 500 },
             ] }, async (ctx) => {
-            this.metinOdasi = ctx.roomKey;
+            const k = this.kanal(ctx);
+            const ses = sesi(this, ctx.channelKey);
             const istek = ctx.isInteraction ? String((ctx.options && (ctx.options.istasyon || ctx.options.adres)) || "").trim() : ctx.rawArgs.trim();
             if (!istek) return ctx.reply("Bir istasyon seç ya da adres yaz.", { ephemeral: true });
             const ist = this.istasyonBul(istek);
@@ -88,17 +94,17 @@ class Radyo extends VoxBot {
 
             const oda = await this.kullaniciOdasi(ctx);
             if (!oda) return;
-            if (this.voice.roomKey && this.voice.roomKey !== oda && this.voice.playing) {
-                return ctx.reply("Şu an başka bir odada çalıyorum. Oraya gel ya da önce !dur yazın.");
+            if (ses.roomKey && ses.roomKey !== oda && ses.playing) {
+                return ctx.reply("Bu kanalda şu an başka bir odada çalıyorum. Oraya gel ya da önce !dur yazın.");
             }
             try {
-                if (this.voice.roomKey !== oda || !this.voice.connected) {
-                    const r = await this.voice.join(oda);
+                if (ses.roomKey !== oda || !ses.connected) {
+                    const r = await this.katil(ses, oda, ctx.channelKey);
                     if (!r.canSpeak) return ctx.reply("Bu odada konuşma iznim yok; rolüme \"Konuş\" izni verilmeli.");
                 }
-                await this.voice.play(adres);
-                this.calan = { ad: ist ? ist.ad : kisalt(adres, 80), adres, isteyen: ctx.user.displayName };
-                ctx.reply("▶️ Çalıyor: " + this.calan.ad + " (" + etiket(this, ctx.user) + ")");
+                await ses.play(adres);
+                k.calan = { ad: ist ? ist.ad : kisalt(adres, 80), adres, isteyen: ctx.user.displayName };
+                ctx.reply("▶️ Çalıyor: " + k.calan.ad + " (" + etiket(this, ctx.user) + ")");
             } catch (e) {
                 ctx.reply("Çalamadım: " + e.message);
             }
@@ -106,16 +112,17 @@ class Radyo extends VoxBot {
 
         this.command("dur", { description: "Çalanı durdurur", aliases: ["durdur", "stop"], slash: true }, async (ctx) => {
             if (!(await this.ayniOdadaMi(ctx))) return;
-            this.calan = null;
-            this.voice.stop();
+            this.kanal(ctx).calan = null;
+            sesi(this, ctx.channelKey).stop();
             ctx.reply("⏹️ Durdu.");
         });
 
         this.command("ayril", { description: "Sesli odadan çıkar", aliases: ["ayrıl", "cik", "çık"], slash: true }, async (ctx) => {
-            if (!this.voice.roomKey) return ctx.reply("Bir sesli odada değilim.");
+            const ses = sesi(this, ctx.channelKey);
+            if (!ses.roomKey) return ctx.reply("Bu kanalda bir sesli odada değilim.");
             if (!(await this.ayniOdadaMi(ctx))) return;
-            this.calan = null;
-            this.voice.leave();
+            this.kanal(ctx).calan = null;
+            ses.leave();
             ctx.reply("👋 Görüşürüz.");
         });
 
@@ -124,15 +131,16 @@ class Radyo extends VoxBot {
             if (!(await this.ayniOdadaMi(ctx))) return;
             const n = parseInt(ctx.args[0].replace("%", ""), 10);
             if (isNaN(n) || n < 0 || n > 200) return ctx.reply("0 ile 200 arasında bir sayı yaz. Örnek: !ses 60");
-            const v = this.voice.setVolume(n / 100);
-            this.setState("ses", v, true);
+            const v = sesi(this, ctx.channelKey).setVolume(n / 100);
+            this.setState(ctx.channelKey ? "ses:" + ctx.channelKey : "ses", v, true);
             ctx.reply("🔊 Ses: %" + Math.round(v * 100));
         });
 
         this.command("calan", { description: "Şu an ne çalıyor", aliases: ["çalan", "np"], slash: true }, (ctx) => {
-            const s = this.voice.state;
-            if (!this.calan || !s.playing) return ctx.reply("Şu an bir şey çalmıyor.");
-            ctx.reply("📻 " + this.calan.ad + " · isteyen: " + this.calan.isteyen + " · ses %" + Math.round(s.volume * 100));
+            const s = sesi(this, ctx.channelKey).state;
+            const calan = this.kanal(ctx).calan;
+            if (!calan || !s.playing) return ctx.reply("Şu an bir şey çalmıyor.");
+            ctx.reply("📻 " + calan.ad + " · isteyen: " + calan.isteyen + " · ses %" + Math.round(s.volume * 100));
         });
 
         this.command("istasyonlar", { description: "Hazır ve kayıtlı istasyonlar", aliases: ["radyolar"], slash: true }, (ctx) => {
@@ -168,6 +176,26 @@ class Radyo extends VoxBot {
 
     istasyonlar() { return this.getState("istasyonlar") || {}; }
 
+    /** Kanalın durumu; ctx verilirse duyuruların gideceği metin odası da güncellenir. */
+    kanal(ctxYaKanal) {
+        const ctx = typeof ctxYaKanal === "object" && ctxYaKanal ? ctxYaKanal : null;
+        const anahtar = (ctx ? ctx.channelKey : ctxYaKanal) || "";
+        let k = this.kanallar.get(anahtar);
+        if (!k) { k = { metinOdasi: null, calan: null, bosZamanlayici: 0 }; this.kanallar.set(anahtar, k); }
+        if (ctx) k.metinOdasi = ctx.roomKey;
+        return k;
+    }
+
+    /** Odaya katılır ve kanalın kayıtlı ses düzeyini uygular. */
+    async katil(ses, oda, kanal) {
+        const r = await ses.join(oda);
+        const v = this.getState(kanal ? "ses:" + kanal : "ses");
+        const varsayilan = this.getState("ses");
+        if (typeof v === "number") ses.setVolume(v);
+        else if (typeof varsayilan === "number") ses.setVolume(varsayilan);
+        return r;
+    }
+
     /** Önce kanalın kaydettiği, sonra hazır istasyonlar; ad yazımı (büyük harf, boşluk, Türkçe harf) önemsiz. */
     istasyonBul(istek) {
         const k = anahtar(istek);
@@ -189,60 +217,65 @@ class Radyo extends VoxBot {
 
     /** Kontrol komutları yalnız botla aynı odadakilerden (ya da bot sahibinden). */
     async ayniOdadaMi(ctx) {
-        if (!this.voice.roomKey || this.isOwner(ctx.user)) return true;
+        const botOdasi = sesi(this, ctx.channelKey).roomKey;
+        if (!botOdasi || this.isOwner(ctx.user)) return true;
         let oda = null;
         try { oda = await this.findUserVoiceRoom(ctx.user.userKey); } catch (_) { }
-        if (oda === this.voice.roomKey) return true;
+        if (oda === botOdasi) return true;
         ctx.reply("Bunun için benimle aynı sesli odada olmalısın.");
         return false;
     }
 
-    duyur(metin) { if (this.metinOdasi) this.sendMessage(metin, this.metinOdasi); }
-
-    onReady() {
-        const ses = this.getState("ses");
-        if (typeof ses === "number") this.voice.setVolume(ses);
+    duyur(kanal, metin) {
+        const k = this.kanallar.get(kanal || "") || this.kanallar.get("");
+        if (k && k.metinOdasi) this.sendMessage(metin, k.metinOdasi);
     }
 
     onVoiceEnd(e) {
-        if (e.reason === "error") this.duyur("⚠️ Yayın kesildi: " + (e.error || "bilinmeyen hata"));
-        else if (e.reason === "finished" && this.calan) this.duyur("⏹️ Bitti: " + this.calan.ad);
-        if (e.reason !== "stopped") this.calan = null;
+        const k = this.kanal(e.channelKey);
+        if (e.reason === "error") this.duyur(e.channelKey, "⚠️ Yayın kesildi: " + (e.error || "bilinmeyen hata"));
+        else if (e.reason === "finished" && k.calan) this.duyur(e.channelKey, "⏹️ Bitti: " + k.calan.ad);
+        if (e.reason !== "stopped") k.calan = null;
     }
 
     onVoiceLeave(e) {
-        this.calan = null;
-        if (e.reason === "kicked") this.duyur("Sesli odadan çıkarıldım.");
-        else if (e.reason === "lost") this.duyur("⚠️ Ses bağlantım koptu. Tekrar !katil yazabilirsiniz.");
+        const k = this.kanal(e.channelKey);
+        k.calan = null;
+        if (k.bosZamanlayici) { this.cancel(k.bosZamanlayici); k.bosZamanlayici = 0; }
+        if (e.reason === "kicked") this.duyur(e.channelKey, "Sesli odadan çıkarıldım.");
+        else if (e.reason === "lost") this.duyur(e.channelKey, "⚠️ Ses bağlantım koptu. Tekrar !katil yazabilirsiniz.");
     }
 
     onVoiceSpeakChanged(e) {
-        if (!e.canSpeak) { this.calan = null; this.duyur("🔇 Bu odada artık konuşma iznim yok."); }
+        if (!e.canSpeak) { this.kanal(e.channelKey).calan = null; this.duyur(e.channelKey, "🔇 Bu odada artık konuşma iznim yok."); }
     }
 
-    // Odada kimse kalmazsa bir süre sonra çık (boşa yayın yapma).
-    onVoiceRoomLeave(roomKey) {
-        if (!this.voice.roomKey || roomKey !== this.voice.roomKey) return;
+    // Odada kimse kalmazsa bir süre sonra çık (boşa yayın yapma). Her kanal kendi odasına bakar.
+    onVoiceRoomLeave(roomKey, channelKey) {
+        const ses = sesi(this, channelKey);
+        if (!ses.roomKey || roomKey !== ses.roomKey) return;
+        const k = this.kanal(channelKey);
         this.getRoomUsers(roomKey).then((users) => {
             const insan = users.filter((u) => u.userKey !== this.userKey);
-            if (insan.length || this.bosZamanlayici) return;
-            this.bosZamanlayici = this.after(BOS_ODA_CIKIS_SN * 1000, () => {
-                this.bosZamanlayici = 0;
-                const oda = this.voice.roomKey;
+            if (insan.length || k.bosZamanlayici) return;
+            k.bosZamanlayici = this.after(BOS_ODA_CIKIS_SN * 1000, () => {
+                k.bosZamanlayici = 0;
+                const oda = ses.roomKey;
                 if (!oda) return;
                 this.getRoomUsers(oda).then((u2) => {
                     if (u2.some((u) => u.userKey !== this.userKey)) return;
-                    this.calan = null;
-                    this.voice.leave();
+                    k.calan = null;
+                    ses.leave();
                 });
             });
         });
     }
 
-    onVoiceRoomJoin(roomKey) {
-        if (roomKey === this.voice.roomKey && this.bosZamanlayici) {
-            this.cancel(this.bosZamanlayici);
-            this.bosZamanlayici = 0;
+    onVoiceRoomJoin(roomKey, channelKey) {
+        const k = this.kanallar.get(channelKey || "");
+        if (k && k.bosZamanlayici && roomKey === sesi(this, channelKey).roomKey) {
+            this.cancel(k.bosZamanlayici);
+            k.bosZamanlayici = 0;
         }
     }
 

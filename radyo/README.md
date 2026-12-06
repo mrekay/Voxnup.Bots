@@ -3,6 +3,7 @@
 `Eğlence` `MIT` `Bot Manager 3.0+`
 
 Sesli odaya katılır; Virgin Radio, Joy Türk, Metro FM gibi hazır istasyonları ya da istediğin ses adresini çalar.
+Tek bir Radyo botu eklendiği her kanalda aynı anda çalar: her kanalın kendi sesli odası, istasyonu ve ses düzeyi vardır.
 
 ## Kendi botun olarak çalıştır
 
@@ -38,8 +39,10 @@ Mesaj Gönder, Bağlan, Konuş
 
 - Ses Bot Manager'ın çalıştığı bilgisayardan gider; o makinenin internet bağlantısı yayının kalitesini belirler. Bot Manager'ın VoxMan'a UDP ile bağlanabilmesi gerekir (tarayıcıdaki sesli sohbetle aynı).
 - MP3 ve Ogg Vorbis akışları (Icecast/Shoutcast radyoların çoğu) ek kurulum olmadan çalınır. AAC, HLS (`.m3u8`) gibi akışlar için Bot Manager'ın makinesinde **ffmpeg** kurulu olmalı. YouTube/Spotify sayfa adresleri çalınamaz; doğrudan akış adresi gerekir.
+- Bot her kanalda en çok bir sesli odadadır; bir kanaldaki `!dur`, `!ses`, `!ayril` yalnız o kanalı etkiler, öteki kanallarda çalan sürer. Ses düzeyi kanal başına saklanır.
 - Kontrol komutlarını (`!dur`, `!ses`, `!ayril`) botla aynı sesli odadakiler (ve bot sahibi) kullanabilir.
-- Odada bottan başka kimse kalmazsa bot 60 sn sonra çıkar.
+- Odada bottan başka kimse kalmazsa bot o odadan 60 sn sonra çıkar.
+- Birçok kanalda aynı anda çalmak için güncel Bot Manager gerekir; eski sürümde bot aynı anda tek odada çalar.
 - Çaldığınız yayının telif ve yayın haklarından siz sorumlusunuz.
 
 Hazır istasyonların akışları radyoların kendi yayın adresleridir; bir istasyon adresini değiştirirse `HAZIR` dizisini güncelle.
