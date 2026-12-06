@@ -1,14 +1,14 @@
 {
   "id": "kapici",
   "name": "Kapıcı",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "category": "social",
   "description": "Kanala katılan yeni üyeyi seçtiğin odada karşılar, istersen kuralları özelden gönderir.",
   "type": "open-source",
   "license": "MIT",
   "author": "Voxnup",
   "entry": "kapici.js",
-  "minBotManager": "2.1.0",
+  "minBotManager": "3.0.0",
   "commandPrefix": "/kapici:",
   "permissions": [
     "send_messages",
@@ -16,28 +16,28 @@
   ],
   "commands": [
     {
-      "usage": "/kapici:kur [mesaj]",
-      "description": "Karşılamayı bu odada açar (Kanalı Yönet)"
+      "usage": "/kapici kur [mesaj] · /kapici:kur [mesaj]",
+      "description": "Karşılamayı bu odada açar, ayar panelini gösterir (Kanalı Yönet)"
     },
     {
-      "usage": "/kapici:mesaj <metin>",
+      "usage": "/kapici panel · /kapici:durum",
+      "description": "Panel: aç/durdur, metinleri formla düzenle, önizle, odayı taşı"
+    },
+    {
+      "usage": "/kapici mesaj metin:<metin> · /kapici:mesaj <metin>",
       "description": "Karşılama mesajı; {etiket} ve {ad} yer tutucuları"
     },
     {
-      "usage": "/kapici:dm <metin | kapat>",
-      "description": "Yeni üyeye özelden gidecek mesaj"
+      "usage": "/kapici dm [metin] · /kapici:dm <metin | kapat>",
+      "description": "Yeni üyeye özelden gidecek mesaj (boş: kapalı)"
     },
     {
-      "usage": "/kapici:kapat · /kapici:ac",
-      "description": "Karşılamayı durdurur / açar"
+      "usage": "/kapici ac · /kapici kapat",
+      "description": "Karşılamayı açar / durdurur"
     },
     {
-      "usage": "/kapici:onizle",
+      "usage": "/kapici onizle",
       "description": "Mesajı sana göre gösterir"
-    },
-    {
-      "usage": "/kapici:durum",
-      "description": "Ayarlar"
     }
   ],
   "dataSources": []
