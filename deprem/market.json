@@ -1,37 +1,37 @@
 {
   "id": "deprem",
   "name": "Deprem",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "category": "notification",
   "description": "Kandilli ve AFAD verisini dakikada bir izler; eşiği geçen depremi abone odalara yazar.",
   "type": "open-source",
   "license": "MIT",
   "author": "Voxnup",
   "entry": "deprem.js",
-  "minBotManager": "2.1.0",
+  "minBotManager": "3.0.0",
   "commandPrefix": "/deprem:",
   "permissions": [
     "send_messages"
   ],
   "commands": [
     {
-      "usage": "/deprem:abone [büyüklük]",
-      "description": "Bu odaya bildirim açar (en düşük 3.0)"
+      "usage": "/abone [esik] [il] · /deprem:abone [büyüklük]",
+      "description": "Bu odaya bildirim açar (en düşük 3.0); panelden eşik seçilir, bildirim kapatılır (Kanalı Yönet)"
     },
     {
-      "usage": "/deprem:il <il | tümü>",
-      "description": "Bir il ve 100 km yakını"
+      "usage": "/il il:<il | Tümü> · /deprem:il <il | tümü>",
+      "description": "Bir il ve 100 km yakını; il adı yazarken önerilir"
     },
     {
-      "usage": "/deprem:iptal",
+      "usage": "/iptal",
       "description": "Aboneliği kapatır"
     },
     {
-      "usage": "/deprem:son [adet]",
-      "description": "Son depremler"
+      "usage": "/son [adet]",
+      "description": "Son depremler (en çok 10)"
     },
     {
-      "usage": "/deprem:buyuk",
+      "usage": "/buyuk",
       "description": "Son verideki en büyük deprem"
     }
   ],
