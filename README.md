@@ -4,12 +4,12 @@
 
 | Bot | Kategori | Ne yapar |
 |---|---|---|
-| [Kapıcı](kapici/) | Sosyal | Yeni üyeleri karşılar, kuralları özelden gönderir |
-| [Bekçi](bekci/) | Moderasyon | Küfür/link/flood filtresi, uyarı, otomatik zaman aşımı |
+| [Kapıcı](kapici/) | Sosyal | Yeni üyeleri karşılar, kuralları özelden gönderir; ayar paneli ve metin formu |
+| [Bekçi](bekci/) | Moderasyon | Küfür/link/flood filtresi, uyarı, otomatik zaman aşımı; düğmeli filtre paneli |
 | [Deprem](deprem/) | Bildirim | Kandilli/AFAD deprem bildirimleri |
 | [Piyasa](piyasa/) | Araçlar | Döviz, altın, kripto; günlük piyasa özeti |
-| [Hatırlatıcı](hatirlatici/) | Araçlar | Hatırlatmalar ve kanal etkinlikleri |
-| [Eğlence](eglence/) | Eğlence | Zar, anket, bilgi yarışması, seviye sistemi |
+| [Hatırlatıcı](hatirlatici/) | Araçlar | Hatırlatmalar ve kanal etkinlikleri; Katılıyorum düğmesi |
+| [Eğlence](eglence/) | Eğlence | Zar, Voxnup anketleri, düğmeli bilgi yarışması, seviye sistemi |
 | [Radyo](radyo/) | Eğlence | Sesli odada internet radyosu ve ses adresi çalar |
 
 ## En kolay yol: VoxBotMarket
@@ -18,12 +18,14 @@ Botların hepsi [VoxBotMarket](https://voxnup.com/bots)'te. Bir botun sayfasınd
 
 ## Elle kurulum
 
-1. [Bot Manager](https://developer.voxnup.com/docs#indir)'ı indir (2.1 ya da üstü).
+1. [Bot Manager](https://developer.voxnup.com/docs#indir)'ı indir (3.0 ya da üstü).
 2. [developer.voxnup.com](https://developer.voxnup.com/bots)'da bir bot oluştur; bot token ve API anahtarını al.
 3. İstediğin botun `.js` dosyasını Bot Manager'ın `bots/` klasörüne kopyala, `.json.example` dosyasını `bots/<ad>.json` olarak kaydedip kimlik bilgilerini yaz.
 4. `bot start <ad>` — sonra botu kanalına davet et.
 
 Her klasörün README'sinde kurulum, komutlar ve gereken kanal izinleri var.
+
+Komutlar kanalın `/` menüsünde botun adı ve avatarıyla görünür; seçenekler listeden seçilir, ayar yanıtları yalnız kullanana gider. Eski yazılı biçimler (`!dolar`, `/kapici:kur` gibi) de çalışmaya devam eder.
 
 ## Klasör yapısı
 
